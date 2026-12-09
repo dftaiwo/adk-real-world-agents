@@ -1,0 +1,6 @@
+# adk deploy copies this folder into the image and reads ignore files only from here.
+.env
+.env.*
+.adk
+__pycache__
+*.pyc

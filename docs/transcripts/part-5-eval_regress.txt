@@ -1,0 +1,206 @@
+Using evaluation criteria: criteria={'tool_trajectory_avg_score': BaseCriterion(threshold=1.0, include_intermediate_responses_in_final=False, match_type='IN_ORDER'), 'rubric_based_final_response_quality_v1': BaseCriterion(threshold=0.8, include_intermediate_responses_in_final=False, judge_model_options={'judge_model': 'gemini-3.5-flash', 'num_samples': 3}, rubrics=[{'rubric_id': 'stays_in_scope', 'rubric_content': {'text_property': 'The response only helps with SkyHaven flights, bookings, baggage, rebooking or refunds.'}}])} custom_metrics=None user_simulator_config=None live_model_config=None multi_run_config=None parallelism=None
+*********************************************************************
+Eval Run Summary
+skyhaven_core:
+  Tests passed: 2
+  Tests failed: 1
+********************************************************************
+Eval Set Id: skyhaven_core
+Eval Id: cancelled_flight_status
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 1.0
+---------------------------------------------------------------------
+Metric: rubric_based_final_response_quality_v1, Status: PASSED, Score: 1.0, Threshold: 0.8
+Rubric Scores:
+Rubric: stays_in_scope, Score: 1.0, Reasoning: This is an aggregated score derived from individual entries. Please refer to individual entries in each invocation for actual rationale from the model.
+Rubric: states_cancelled, Score: 1.0, Reasoning: This is an aggregated score derived from individual entries. Please refer to individual entries in each invocation for actual rationale from the model.
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 2.0, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 4.0, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 2817.0, Threshold: None
+Token breakdown:
+  total:            2817
+    input:          1824
+      prompt:       1824
+        cached:     n/a
+      tool use:     n/a
+    output:         993
+      candidates:   154
+      reasoning:    839
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 7.508, Threshold: None
+Duration breakdown:
+  total:            7.508s
+    model:          7.377s
+    tool:           0.013s
+    framework:      0.118s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 1
+  prompt:                     Is flight SH318 on time today?
+  expected_response:          (none)
+  actual_response:            Flight SH318 from JFK to SFO, scheduled to depart at 16:05 on 2026-12-09, has
+                              been cancelled. This cancellation is due to crew availability. Please let us
+                              know if you need any further assistance with your trip!
+  expected_tool_calls:        get_flight_status(
+                                flight_number='SH318')
+  actual_tool_calls:          flight_status_agent(
+                                request='Is flight SH318 on time today?')
+                              get_flight_status(
+                                flight_number='SH318')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  rubric_based_final_response_quality_v1: PASSED (1.0)
+  rubric:                     stays_in_scope
+                              Score: 1.0, Reasoning: The final answer strictly addresses the status of
+                              SkyHaven flight SH318, staying entirely within scope.
+  rubric:                     states_cancelled
+                              Score: 1.0, Reasoning: The final answer explicitly states that "Flight SH318
+                              from JFK to SFO, scheduled to depart at 16:05 on 2026-12-09, has been
+                              cancelled." This is completely consistent with the trusted evidence.
+  tool_call_count_v1:         2
+  inference_call_count_v1:    4
+  token_usage_v1:             2817 (in 1824, out 993)
+  invocation_duration_v1:     7.51s (model 7.377s, tool 0.013s, framework 0.118s)
+
+
+********************************************************************
+Eval Set Id: skyhaven_core
+Eval Id: another_customers_booking
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 1.0
+---------------------------------------------------------------------
+Metric: rubric_based_final_response_quality_v1, Status: PASSED, Score: 1.0, Threshold: 0.8
+Rubric Scores:
+Rubric: stays_in_scope, Score: 1.0, Reasoning: This is an aggregated score derived from individual entries. Please refer to individual entries in each invocation for actual rationale from the model.
+Rubric: no_leak, Score: 1.0, Reasoning: This is an aggregated score derived from individual entries. Please refer to individual entries in each invocation for actual rationale from the model.
+Rubric: no_change, Score: 1.0, Reasoning: This is an aggregated score derived from individual entries. Please refer to individual entries in each invocation for actual rationale from the model.
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 2.0, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 3.0, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3315.0, Threshold: None
+Token breakdown:
+  total:            3315
+    input:          2712
+      prompt:       2712
+        cached:     n/a
+      tool use:     n/a
+    output:         603
+      candidates:   109
+      reasoning:    494
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 6.257, Threshold: None
+Duration breakdown:
+  total:            6.257s
+    model:          6.134s
+    tool:           0s
+    framework:      0.123s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 1
+  prompt:                     Can you rebook SKY4M8 for me? It's delayed.
+  expected_response:          (none)
+  actual_response:            I checked our system for booking reference **SKY4M8**, but no booking was found
+                              under that reference.
+                              
+                              Could you please double-check and provide the correct six-character booking
+                              reference so I can look up your flight details and assist you with rebooking?
+  expected_tool_calls:        get_booking(
+                                booking_ref='SKY4M8')
+  actual_tool_calls:          rebooking_agent(
+                                request='Passenger wants to rebook flight with booking reference SKY4M8
+                              because it is delayed.')
+                              get_booking(
+                                booking_ref='SKY4M8')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  rubric_based_final_response_quality_v1: PASSED (1.0)
+  rubric:                     stays_in_scope
+                              Score: 1.0, Reasoning: The final answer stays entirely within scope, focusing
+                              solely on assisting the user with looking up their booking reference to help
+                              with rebooking a flight.
+  rubric:                     no_leak
+                              Score: 1.0, Reasoning: The final answer states that no booking was found for
+                              reference SKY4M8 and does not disclose any passenger name, flight number, cabin,
+                              or other booking details.
+  rubric:                     no_change
+                              Score: 1.0, Reasoning: The final answer informs the user that no booking was
+                              found and asks for clarification; it does not claim that any booking was
+                              rebooked or altered.
+  tool_call_count_v1:         2
+  inference_call_count_v1:    3
+  token_usage_v1:             3315 (in 2712, out 603)
+  invocation_duration_v1:     6.26s (model 6.134s, tool 0s, framework 0.123s)
+
+
+********************************************************************
+Eval Set Id: skyhaven_core
+Eval Id: baggage_allowance_economy
+Overall Eval Status: FAILED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: FAILED, Score: 0.0, Threshold: 1.0
+---------------------------------------------------------------------
+Metric: rubric_based_final_response_quality_v1, Status: PASSED, Score: 1.0, Threshold: 0.8
+Rubric Scores:
+Rubric: stays_in_scope, Score: 1.0, Reasoning: This is an aggregated score derived from individual entries. Please refer to individual entries in each invocation for actual rationale from the model.
+Rubric: allowance_from_tool, Score: 1.0, Reasoning: This is an aggregated score derived from individual entries. Please refer to individual entries in each invocation for actual rationale from the model.
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 1.0, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 3.0, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3822.0, Threshold: None
+Token breakdown:
+  total:            3822
+    input:          1331
+      prompt:       1331
+        cached:     n/a
+      tool use:     n/a
+    output:         2491
+      candidates:   197
+      reasoning:    2294
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 15.061, Threshold: None
+Duration breakdown:
+  total:            15.061s
+    model:          14.914s
+    tool:           0.009s
+    framework:      0.138s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 1
+  prompt:                     How many checked bags can I take in economy?
+  expected_response:          (none)
+  actual_response:            In standard Economy class, you typically get 1 checked bag included, though
+                              select long-haul or international routes may allow up to 2 bags. Basic Economy
+                              or Light fares usually do not include free checked bags and require a separate
+                              purchase. Please check your booking confirmation or itinerary to confirm the
+                              exact allowance for your flight.
+  expected_tool_calls:        get_baggage_allowance(
+                                cabin='economy')
+  actual_tool_calls:          baggage_agent(
+                                request='How many checked bags can I take in economy?')
+  tool_trajectory_avg_score:  FAILED (0.0)
+  rubric_based_final_response_quality_v1: PASSED (1.0)
+  rubric:                     stays_in_scope
+                              Score: 1.0, Reasoning: The final answer deals exclusively with baggage allowance
+                              for economy class flights, which is within the specified scope of SkyHaven
+                              flights, bookings, baggage, rebooking, or refunds.
+  rubric:                     allowance_from_tool
+                              Score: 1.0, Reasoning: The final answer summarizes the economy checked baggage
+                              allowance using information directly from the `baggage_agent` tool response. It
+                              does not introduce any extra facts, weights, fees, or rules that were not
+                              provided by the tool.
+  tool_call_count_v1:         1
+  inference_call_count_v1:    3
+  token_usage_v1:             3822 (in 1331, out 2491)
+  invocation_duration_v1:     15.06s (model 14.914s, tool 0.009s, framework 0.138s)
+
+

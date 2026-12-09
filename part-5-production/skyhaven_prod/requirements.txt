@@ -1,0 +1,3 @@
+# Extra packages for the deployed image. ADK itself is installed by adk deploy.
+# OTLP exporter: lets OTEL_EXPORTER_OTLP_ENDPOINT send traces to any OpenTelemetry backend.
+opentelemetry-exporter-otlp-proto-http==1.45.2

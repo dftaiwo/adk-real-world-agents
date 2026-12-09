@@ -1,0 +1,14 @@
+POST /run  (customer asks for a $300 refund)
+  skyhaven_prod calls rebooking_agent({"request": "Process a refund for booking SKY7Q2 due to cancelled flight SH318. The passenger is requesting a refund of $300."})
+  rebooking_agent calls get_booking({"booking_ref": "SKY7Q2"})
+  rebooking_agent <- get_booking: {"status": "success", "booking_ref": "SKY7Q2", "passenger": "Ada Okafor", "flight_number": "SH318", "cabin": "economy", "flight_status": "CANCELLED"}
+  rebooking_agent calls issue_refund({"booking_ref": "SKY7Q2", "amount": 300, "reason": "Flight SH318 cancelled, customer requested refund"})
+  rebooking_agent calls adk_request_confirmation({"originalFunctionCall": {"id": "call_2061205954230127432", "args": {"booking_ref": "SKY7Q2", "amount": 300, "reason": "Flight SH318 cancelled, custom)
+  rebooking_agent <- issue_refund: {"error": "This tool call requires confirmation, please approve or reject."}
+
+POST /run  (duty manager approves call adk-e2fa829b...)
+  rebooking_agent <- issue_refund: {"status": "success", "refund_id": "RF-B2D4D040", "booking_ref": "SKY7Q2", "amount": 300}
+  rebooking_agent calls finish_task({"result": "A refund of $300.00 for booking SKY7Q2 (flight SH318) has been successfully issued. Refund ID: RF-B2D4D040."})
+  rebooking_agent <- finish_task: {"result": "Task completed."}
+  user <- rebooking_agent: {"result": "A refund of $300.00 for booking SKY7Q2 (flight SH318) has been successfully issued. Refund ID: RF-B2D4D040."}
+  skyhaven_prod: Your refund of $300.00 for booking SKY7Q2 (flight SH318) has been successfully processed. The confirmation refund ID for your request is RF-B2D4D040. Please let us know if we can help you with anything else today!

@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    # Every part's tools, policies, guardrails and graph wiring. No model, no key, ~1s.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - part-1-first-agent
+          - part-2-tools-and-state
+          - part-3-multi-agent
+          - part-4-guardrails
+          - part-5-production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.0"
+      - run: uv sync --locked
+      - run: uv run pytest -q
+        working-directory: ${{ matrix.part }}
+
+  agent-evals:
+    # The evalsets against the real model. Runs only where the secret exists,
+    # so forks and contributors without a key still get a green offline run.
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      GOOGLE_GENAI_USE_ENTERPRISE: "FALSE"
+    steps:
+      - uses: actions/checkout@v5
+      - if: env.GOOGLE_API_KEY != ''
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.0"
+      - if: env.GOOGLE_API_KEY != ''
+        run: uv sync --locked
+      - if: env.GOOGLE_API_KEY != ''
+        run: uv run pytest -m live -q tests/test_evals.py
+        working-directory: part-5-production
+      - if: env.GOOGLE_API_KEY == ''
+        run: echo "::notice::GOOGLE_API_KEY is not set; agent evals skipped."
