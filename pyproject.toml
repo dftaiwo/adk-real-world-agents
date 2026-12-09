@@ -1,0 +1,23 @@
+[project]
+name = "adk-real-world-agents"
+version = "1.0.0"
+description = "Companion code for the 'ADK in the Real World' article series: safe, production-minded agents with Google's Agent Development Kit."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "google-adk[db]==2.16.0",
+    "aiosqlite==0.21.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.2",
+    "pytest-asyncio==1.2.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+markers = [
+    "live: calls the real Gemini API (needs GOOGLE_API_KEY or Vertex AI credentials)",
+]
+addopts = "-m 'not live'"
