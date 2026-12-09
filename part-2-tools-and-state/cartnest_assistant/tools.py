@@ -42,7 +42,11 @@ def list_my_orders(tool_context: Context) -> dict:
     customer_id = _customer_id(tool_context)
     if customer_id is None:
         return _error("This conversation is not linked to a CartNest account.")
-    orders = sorted(store.orders_for(customer_id), key=lambda o: o[1]["placed_on"], reverse=True)
+    orders = sorted(
+        store.orders_for(customer_id),
+        key=lambda o: o[1]["placed_on"],
+        reverse=True,
+    )
     return {
         "status": "success",
         "orders": [
@@ -71,7 +75,9 @@ def get_order(order_id: str, tool_context: Context) -> dict:
     lookups = tool_context.state.get("temp:order_lookups", 0) + 1
     tool_context.state["temp:order_lookups"] = lookups
     if lookups > MAX_LOOKUPS_PER_TURN:
-        return _error("Too many order lookups in one message. Ask which order they mean.")
+        return _error(
+            "Too many order lookups in one message. Ask which order they mean."
+        )
 
     customer_id = _customer_id(tool_context)
     order = store.owned_order(customer_id, order_id) if customer_id else None
@@ -87,13 +93,20 @@ def get_order(order_id: str, tool_context: Context) -> dict:
         "placed_on": order["placed_on"],
         "delivered_on": order["delivered_on"],
         "items": [
-            {"sku": i["sku"], "name": i["name"], "price": i["price"], "returnable": i["returnable"]}
+            {
+                "sku": i["sku"],
+                "name": i["name"],
+                "price": i["price"],
+                "returnable": i["returnable"],
+            }
             for i in order["items"]
         ],
     }
 
 
-def start_return(order_id: str, sku: str, reason: str, tool_context: Context) -> dict:
+def start_return(
+    order_id: str, sku: str, reason: str, tool_context: Context
+) -> dict:
     """Start a return for one item in one of the signed-in customer's orders.
 
     Only call this after the customer has said which item they want to return
@@ -118,22 +131,32 @@ def start_return(order_id: str, sku: str, reason: str, tool_context: Context) ->
     if item is None:
         return _error(f"Order {order_id} has no item with SKU {sku}.")
     if not item["returnable"]:
-        return _error(f"{item['name']} is personalised, so it cannot be returned.")
+        return _error(
+            f"{item['name']} is personalised, so it cannot be returned."
+        )
     if order["delivered_on"] is None:
         return _error(f"Order {order_id} has not been delivered yet.")
 
     default_window = store.STORE_CONFIG["return_window_days"]
-    window = int(tool_context.state.get("app:return_window_days", default_window))
+    window = int(
+        tool_context.state.get("app:return_window_days", default_window)
+    )
     days = (store.STORE_TODAY - date.fromisoformat(order["delivered_on"])).days
     if days > window:
-        return _error(f"Order {order_id} was delivered {days} days ago; returns close after {window} days.")
+        return _error(
+            f"Order {order_id} was delivered {days} days ago; returns close after {window} days."
+        )
 
     reason = reason.strip()[:500]
     if not reason:
         return _error("Ask the customer why they are returning the item.")
 
     existing = store.find_return(order_id, sku)
-    return_id = existing[0] if existing else store.record_return(customer_id, order_id, sku, reason)
+    return_id = (
+        existing[0]
+        if existing
+        else store.record_return(customer_id, order_id, sku, reason)
+    )
 
     tool_context.state["current_order_id"] = order_id
     tool_context.state["last_return_id"] = return_id
@@ -159,7 +182,9 @@ def remember_contact_preference(channel: str, tool_context: Context) -> dict:
     """
     channel = channel.strip().lower()
     if channel not in CONTACT_CHANNELS:
-        return _error(f"Contact channel must be one of: {', '.join(CONTACT_CHANNELS)}.")
+        return _error(
+            f"Contact channel must be one of: {', '.join(CONTACT_CHANNELS)}."
+        )
     tool_context.state["user:contact_channel"] = channel  # follows the customer
     return {"status": "success", "contact_channel": channel}
 

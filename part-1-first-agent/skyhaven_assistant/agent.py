@@ -26,7 +26,11 @@ def get_flight_status(flight_number: str) -> dict:
             "status": "error",
             "error_message": f"No SkyHaven flight found with number {flight_number}.",
         }
-    return {"status": "success", "flight_number": flight_number.upper(), **flight}
+    return {
+        "status": "success",
+        "flight_number": flight_number.upper(),
+        **flight,
+    }
 
 
 def find_flights(origin: str, destination: str) -> dict:

@@ -22,8 +22,15 @@ def test_limits_come_from_the_environment(monkeypatch):
 
 
 def test_audit_lines_are_structured_for_cloud_logging():
-    record = logging.LogRecord("skyhaven.audit", logging.WARNING, __file__, 1,
-                               json.dumps({"event": "ownership_denied", "user_id": "u1"}), None, None)
+    record = logging.LogRecord(
+        "skyhaven.audit",
+        logging.WARNING,
+        __file__,
+        1,
+        json.dumps({"event": "ownership_denied", "user_id": "u1"}),
+        None,
+        None,
+    )
     line = json.loads(JsonFormatter().format(record))
     assert line["event"] == "ownership_denied"
     assert line["severity"] == "WARNING"

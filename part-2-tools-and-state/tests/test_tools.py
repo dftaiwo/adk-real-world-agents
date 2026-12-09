@@ -24,9 +24,16 @@ from cartnest_assistant.tools import (
 )
 
 
-def make_context(user_id: str = "cust-ada", state: dict | None = None) -> Context:
+def make_context(
+    user_id: str = "cust-ada", state: dict | None = None
+) -> Context:
     """A real ADK Context for one invocation, as the authenticated backend would start it."""
-    session = Session(id="s-1", app_name="cartnest_assistant", user_id=user_id, state=state or {})
+    session = Session(
+        id="s-1",
+        app_name="cartnest_assistant",
+        user_id=user_id,
+        state=state or {},
+    )
     invocation = InvocationContext(
         session_service=InMemorySessionService(),
         invocation_id="inv-1",
@@ -47,9 +54,15 @@ def empty_returns():
 
 
 def test_list_my_orders_only_shows_the_callers_orders():
-    ids = [o["order_id"] for o in list_my_orders(make_context("cust-ada"))["orders"]]
+    ids = [
+        o["order_id"]
+        for o in list_my_orders(make_context("cust-ada"))["orders"]
+    ]
     assert ids == ["CN-1003", "CN-1001", "CN-1002"]
-    ids = [o["order_id"] for o in list_my_orders(make_context("cust-ben"))["orders"]]
+    ids = [
+        o["order_id"]
+        for o in list_my_orders(make_context("cust-ben"))["orders"]
+    ]
     assert ids == ["CN-2001"]
 
 
@@ -68,7 +81,9 @@ def test_foreign_and_missing_orders_get_the_same_answer():
 
 
 def test_customer_cannot_return_another_customers_item():
-    result = start_return("CN-1001", "KET-200", "mine now", make_context("cust-ben"))
+    result = start_return(
+        "CN-1001", "KET-200", "mine now", make_context("cust-ben")
+    )
     assert result["status"] == "error"
     assert store_data.RETURNS == {}
 
@@ -84,7 +99,9 @@ def test_unknown_user_gets_nothing():
 
 def test_model_never_sees_the_tool_context_parameter():
     for tool in root_agent.tools:
-        schema = FunctionTool(tool)._get_declaration().parameters_json_schema or {}
+        schema = (
+            FunctionTool(tool)._get_declaration().parameters_json_schema or {}
+        )
         assert "tool_context" not in schema.get("properties", {})
 
 
@@ -106,7 +123,9 @@ def test_contact_preference_is_saved_in_user_state():
 
 def test_invalid_contact_preference_is_not_saved():
     ctx = make_context()
-    assert remember_contact_preference("carrier pigeon", ctx)["status"] == "error"
+    assert (
+        remember_contact_preference("carrier pigeon", ctx)["status"] == "error"
+    )
     assert "user:contact_channel" not in ctx.state
 
 
@@ -150,28 +169,41 @@ def test_repeat_return_is_idempotent():
 
 
 def test_return_window_is_enforced():
-    result = start_return("CN-1002", "LMP-11", "changed my mind", make_context())
+    result = start_return(
+        "CN-1002", "LMP-11", "changed my mind", make_context()
+    )
     assert result["status"] == "error"
     assert "67 days ago" in result["error_message"]
 
 
 def test_return_window_comes_from_app_state():
     ctx = make_context(state={"app:return_window_days": 90})
-    assert start_return("CN-1002", "LMP-11", "changed my mind", ctx)["status"] == "success"
+    assert (
+        start_return("CN-1002", "LMP-11", "changed my mind", ctx)["status"]
+        == "success"
+    )
 
 
 def test_personalised_items_cannot_be_returned():
-    result = start_return("CN-1001", "BRD-ENG", "wrong name engraved", make_context())
+    result = start_return(
+        "CN-1001", "BRD-ENG", "wrong name engraved", make_context()
+    )
     assert result["status"] == "error"
     assert "personalised" in result["error_message"]
 
 
 def test_undelivered_orders_cannot_be_returned():
-    assert start_return("CN-1003", "THR-02", "too itchy", make_context())["status"] == "error"
+    assert (
+        start_return("CN-1003", "THR-02", "too itchy", make_context())["status"]
+        == "error"
+    )
 
 
 def test_return_needs_a_reason():
-    assert start_return("CN-1001", "MUG-4", "   ", make_context())["status"] == "error"
+    assert (
+        start_return("CN-1001", "MUG-4", "   ", make_context())["status"]
+        == "error"
+    )
 
 
 # --- Structured output schema -------------------------------------------------
@@ -180,6 +212,10 @@ def test_return_needs_a_reason():
 def test_return_ticket_rejects_unknown_categories():
     with pytest.raises(ValidationError):
         ReturnTicket(
-            return_id="RA-1", order_id="CN-1001", sku="KET-200",
-            reason_category="vibes", summary="x", needs_human_follow_up=False,
+            return_id="RA-1",
+            order_id="CN-1001",
+            sku="KET-200",
+            reason_category="vibes",
+            summary="x",
+            needs_human_follow_up=False,
         )

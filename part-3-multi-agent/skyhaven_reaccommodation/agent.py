@@ -39,23 +39,34 @@ def load_booking(node_input: Any):
             "flight_number": booking["flight"],
             "disruption_reason": flight.get("reason", ""),
         },
-        route="disrupted" if flight["flight_status"] == "CANCELLED" else "unaffected",
+        route="disrupted"
+        if flight["flight_status"] == "CANCELLED"
+        else "unaffected",
     )
 
 
 def explain_not_found():
-    yield Event(message="I couldn't find a SkyHaven booking reference (it looks like SKY7Q2). Could you send it again?")
+    yield Event(
+        message="I couldn't find a SkyHaven booking reference (it looks like SKY7Q2). Could you send it again?"
+    )
 
 
 def explain_unaffected(flight_number: str):
-    yield Event(message=f"Good news: {flight_number} is still operating, so your booking doesn't need to change.")
+    yield Event(
+        message=f"Good news: {flight_number} is still operating, so your booking doesn't need to change."
+    )
 
 
 def search_skyhaven(flight_number: str, cabin: str) -> list[dict]:
     """Same-route SkyHaven flights with a seat in the booked cabin."""
     cancelled = FLIGHTS[flight_number]
     return [
-        {"flight_number": n, "carrier": "SkyHaven", "departs": f["departs"], "arrives": f["arrives"]}
+        {
+            "flight_number": n,
+            "carrier": "SkyHaven",
+            "departs": f["departs"],
+            "arrives": f["arrives"],
+        }
         for n, f in FLIGHTS.items()
         if f["origin"] == cancelled["origin"]
         and f["destination"] == cancelled["destination"]
@@ -68,7 +79,12 @@ def search_partners(flight_number: str, cabin: str) -> list[dict]:
     """Interline partner flights on the same route with a seat in the booked cabin."""
     cancelled = FLIGHTS[flight_number]
     return [
-        {"flight_number": n, "carrier": f["carrier"], "departs": f["departs"], "arrives": f["arrives"]}
+        {
+            "flight_number": n,
+            "carrier": f["carrier"],
+            "departs": f["departs"],
+            "arrives": f["arrives"],
+        }
         for n, f in PARTNER_FLIGHTS.items()
         if f["origin"] == cancelled["origin"]
         and f["destination"] == cancelled["destination"]
@@ -125,13 +141,27 @@ def ask_customer(options: list[dict]):
 
 def confirm_choice(node_input: Any, options: list[dict]):
     """Accept '2', 'option 2', 'the second one is fine'... and nothing invalid."""
-    words = {"first": 1, "second": 2, "third": 3, "one": 1, "two": 2, "three": 3}
+    words = {
+        "first": 1,
+        "second": 2,
+        "third": 3,
+        "one": 1,
+        "two": 2,
+        "three": 3,
+    }
     text = str(node_input).lower()
     digits = re.findall(r"\d+", text)
-    choice = int(digits[0]) if digits else next((v for k, v in words.items() if k in text), None)
+    choice = (
+        int(digits[0])
+        if digits
+        else next((v for k, v in words.items() if k in text), None)
+    )
     chosen = next((o for o in options if o["option"] == choice), None)
     if chosen is None:
-        yield Event(message=f"Please reply with an option number between 1 and {len(options)}.", route="invalid")
+        yield Event(
+            message=f"Please reply with an option number between 1 and {len(options)}.",
+            route="invalid",
+        )
         return
     yield Event(state={"chosen": chosen}, route="valid")
 
@@ -157,16 +187,26 @@ root_agent = Workflow(
     name="skyhaven_reaccommodation",
     edges=[
         ("START", load_booking),
-        (load_booking, {
-            DEFAULT_ROUTE: explain_not_found,
-            "unaffected": explain_unaffected,
-            "disrupted": (search_skyhaven, search_partners),
-        }),
-        ((search_skyhaven, search_partners), join_searches, apply_rebooking_policy),
-        (apply_rebooking_policy, {
-            DEFAULT_ROUTE: escalate_to_human,
-            "has_options": write_offer,
-        }),
+        (
+            load_booking,
+            {
+                DEFAULT_ROUTE: explain_not_found,
+                "unaffected": explain_unaffected,
+                "disrupted": (search_skyhaven, search_partners),
+            },
+        ),
+        (
+            (search_skyhaven, search_partners),
+            join_searches,
+            apply_rebooking_policy,
+        ),
+        (
+            apply_rebooking_policy,
+            {
+                DEFAULT_ROUTE: escalate_to_human,
+                "has_options": write_offer,
+            },
+        ),
         (write_offer, ask_customer, confirm_choice),
         (confirm_choice, {DEFAULT_ROUTE: ask_customer, "valid": rebook}),
     ],

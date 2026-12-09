@@ -30,7 +30,16 @@ def adk_web(part_dir: str, extra_args: list[str] | None = None):
     """Start `adk web` for a part folder and yield its base URL."""
     port = _free_port()
     proc = subprocess.Popen(
-        ["uv", "run", "adk", "web", "--port", str(port), *(extra_args or []), "."],
+        [
+            "uv",
+            "run",
+            "adk",
+            "web",
+            "--port",
+            str(port),
+            *(extra_args or []),
+            ".",
+        ],
         cwd=REPO / part_dir,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -79,10 +88,14 @@ def send(page: Page, text: str, settle_ms: int = 1500) -> None:
     wait_until_stable(page, settle_ms)
 
 
-def wait_until_stable(page: Page, settle_ms: int = 1500, timeout_s: int = 120) -> None:
+def wait_until_stable(
+    page: Page, settle_ms: int = 1500, timeout_s: int = 120
+) -> None:
     """Wait until the run has finished: the send button is back and text is stable."""
     with contextlib.suppress(Exception):
-        page.wait_for_selector("button.send-message-btn", timeout=timeout_s * 1000)
+        page.wait_for_selector(
+            "button.send-message-btn", timeout=timeout_s * 1000
+        )
     last, stable_since, start = None, time.time(), time.time()
     while time.time() - start < timeout_s:
         text = page.evaluate("() => document.body.innerText")

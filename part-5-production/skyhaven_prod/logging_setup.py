@@ -18,7 +18,11 @@ class JsonFormatter(logging.Formatter):
             payload = json.loads(record.getMessage())
         except ValueError:
             payload = {"message": record.getMessage()}
-        payload.update(severity=record.levelname, logger=record.name, policy_version=POLICY_VERSION)
+        payload.update(
+            severity=record.levelname,
+            logger=record.name,
+            policy_version=POLICY_VERSION,
+        )
         return json.dumps(payload, default=str)
 
 

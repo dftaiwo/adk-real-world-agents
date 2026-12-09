@@ -34,9 +34,24 @@ ORDERS: dict[str, dict] = {
         "placed_on": "2026-11-24",
         "delivered_on": "2026-11-28",
         "items": [
-            {"sku": "KET-200", "name": "Halden electric kettle", "price": 39.00, "returnable": True},
-            {"sku": "MUG-4", "name": "Stoneware mug set (4)", "price": 24.00, "returnable": True},
-            {"sku": "BRD-ENG", "name": "Engraved chopping board", "price": 32.00, "returnable": False},
+            {
+                "sku": "KET-200",
+                "name": "Halden electric kettle",
+                "price": 39.00,
+                "returnable": True,
+            },
+            {
+                "sku": "MUG-4",
+                "name": "Stoneware mug set (4)",
+                "price": 24.00,
+                "returnable": True,
+            },
+            {
+                "sku": "BRD-ENG",
+                "name": "Engraved chopping board",
+                "price": 32.00,
+                "returnable": False,
+            },
         ],
     },
     "CN-1002": {
@@ -45,7 +60,12 @@ ORDERS: dict[str, dict] = {
         "placed_on": "2026-09-30",
         "delivered_on": "2026-10-03",
         "items": [
-            {"sku": "LMP-11", "name": "Arc desk lamp", "price": 58.00, "returnable": True},
+            {
+                "sku": "LMP-11",
+                "name": "Arc desk lamp",
+                "price": 58.00,
+                "returnable": True,
+            },
         ],
     },
     "CN-1003": {
@@ -54,7 +74,12 @@ ORDERS: dict[str, dict] = {
         "placed_on": "2026-12-07",
         "delivered_on": None,
         "items": [
-            {"sku": "THR-02", "name": "Wool throw blanket", "price": 45.00, "returnable": True},
+            {
+                "sku": "THR-02",
+                "name": "Wool throw blanket",
+                "price": 45.00,
+                "returnable": True,
+            },
         ],
     },
     "CN-2001": {
@@ -63,7 +88,12 @@ ORDERS: dict[str, dict] = {
         "placed_on": "2026-11-30",
         "delivered_on": "2026-12-02",
         "items": [
-            {"sku": "HDP-9", "name": "Wireless headphones", "price": 89.00, "returnable": True},
+            {
+                "sku": "HDP-9",
+                "name": "Wireless headphones",
+                "price": 89.00,
+                "returnable": True,
+            },
         ],
     },
 }
@@ -79,7 +109,9 @@ def customer_for(user_id: str) -> str | None:
 
 
 def orders_for(customer_id: str) -> list[tuple[str, dict]]:
-    return [(oid, o) for oid, o in ORDERS.items() if o["customer_id"] == customer_id]
+    return [
+        (oid, o) for oid, o in ORDERS.items() if o["customer_id"] == customer_id
+    ]
 
 
 def owned_order(customer_id: str, order_id: str) -> dict | None:
@@ -97,7 +129,9 @@ def find_return(order_id: str, sku: str) -> tuple[str, dict] | None:
     return None
 
 
-def record_return(customer_id: str, order_id: str, sku: str, reason: str) -> str:
+def record_return(
+    customer_id: str, order_id: str, sku: str, reason: str
+) -> str:
     ra_id = "RA-" + uuid.uuid4().hex[:8].upper()
     RETURNS[ra_id] = {
         "customer_id": customer_id,

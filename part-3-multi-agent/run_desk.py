@@ -33,10 +33,18 @@ async def main() -> None:
             user_id="user", session_id=session.id, new_message=message
         ):
             for call in event.get_function_calls():
-                print(f"  [{event.author}] calls {call.name}({dict(call.args or {})})")
-            if event.content and event.content.parts and event.content.parts[0].text:
+                print(
+                    f"  [{event.author}] calls {call.name}({dict(call.args or {})})"
+                )
+            if (
+                event.content
+                and event.content.parts
+                and event.content.parts[0].text
+            ):
                 if event.author != "user" and not event.partial:
-                    print(f"  [{event.author}] {event.content.parts[0].text.strip()}")
+                    print(
+                        f"  [{event.author}] {event.content.parts[0].text.strip()}"
+                    )
 
 
 if __name__ == "__main__":

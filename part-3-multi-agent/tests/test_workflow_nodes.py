@@ -32,7 +32,10 @@ def test_operating_flight_routes_to_unaffected():
 
 
 def test_missing_reference_routes_to_not_found():
-    assert only(load_booking("my flight is cancelled!!")).actions.route == "not_found"
+    assert (
+        only(load_booking("my flight is cancelled!!")).actions.route
+        == "not_found"
+    )
 
 
 def test_partner_search_skips_sold_out_flights():
@@ -53,15 +56,24 @@ def test_policy_keeps_three_earliest_arrivals_across_carriers():
 
 
 def test_policy_escalates_when_nothing_is_available():
-    event = only(apply_rebooking_policy({"search_skyhaven": [], "search_partners": []}))
+    event = only(
+        apply_rebooking_policy({"search_skyhaven": [], "search_partners": []})
+    )
     assert event.actions.route == "no_options"
 
 
-OPTIONS = [{"option": 1, "flight_number": "AU882"}, {"option": 2, "flight_number": "SH519"}]
+OPTIONS = [
+    {"option": 1, "flight_number": "AU882"},
+    {"option": 2, "flight_number": "SH519"},
+]
 
 
 def test_choice_parsing_accepts_natural_replies():
-    for reply, expected in [("2", "SH519"), ("option 1", "AU882"), ("the second one please", "SH519")]:
+    for reply, expected in [
+        ("2", "SH519"),
+        ("option 1", "AU882"),
+        ("the second one please", "SH519"),
+    ]:
         event = only(confirm_choice(reply, OPTIONS))
         assert event.actions.route == "valid"
         assert event.actions.state_delta["chosen"]["flight_number"] == expected
@@ -72,7 +84,11 @@ def test_choice_parsing_rejects_out_of_range():
 
 
 def test_rebook_moves_booking_and_takes_a_seat():
-    chosen = {"flight_number": "SH519", "carrier": "SkyHaven", "departs": "2026-12-09 19:45"}
+    chosen = {
+        "flight_number": "SH519",
+        "carrier": "SkyHaven",
+        "departs": "2026-12-09 19:45",
+    }
     only(rebook("SKY7Q2", "economy", chosen))
     assert data.BOOKINGS["SKY7Q2"]["flight"] == "SH519"
     assert data.SEATS["SH519"]["economy"] == 3
@@ -89,12 +105,23 @@ async def test_unrecognised_message_takes_the_safe_default_route():
     from google.genai import types
 
     runner = InMemoryRunner(agent=root_agent, app_name="wf")
-    session = await runner.session_service.create_session(app_name="wf", user_id="user")
+    session = await runner.session_service.create_session(
+        app_name="wf", user_id="user"
+    )
     texts = []
     async for event in runner.run_async(
-        user_id="user", session_id=session.id,
-        new_message=types.Content(role="user", parts=[types.Part(text="my flight is cancelled")]),
+        user_id="user",
+        session_id=session.id,
+        new_message=types.Content(
+            role="user", parts=[types.Part(text="my flight is cancelled")]
+        ),
     ):
-        if event.content and event.content.parts and event.content.parts[0].text:
+        if (
+            event.content
+            and event.content.parts
+            and event.content.parts[0].text
+        ):
             texts.append(event.content.parts[0].text)
-    assert texts == ["I couldn't find a SkyHaven booking reference (it looks like SKY7Q2). Could you send it again?"]
+    assert texts == [
+        "I couldn't find a SkyHaven booking reference (it looks like SKY7Q2). Could you send it again?"
+    ]

@@ -33,7 +33,11 @@ async def main() -> None:
         ):
             for call in event.get_function_calls():
                 print(f"  tool> {call.name}({dict(call.args)})")
-            if event.is_final_response() and event.content and event.content.parts:
+            if (
+                event.is_final_response()
+                and event.content
+                and event.content.parts
+            ):
                 print(f"Agent: {event.content.parts[0].text}")
 
 

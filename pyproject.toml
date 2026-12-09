@@ -21,3 +21,6 @@ markers = [
     "live: calls the real Gemini API (needs GOOGLE_API_KEY or Vertex AI credentials)",
 ]
 addopts = "-m 'not live' --import-mode=importlib"
+
+[tool.ruff]
+line-length = 80

@@ -37,6 +37,11 @@ Customer's preferred contact channel (blank if unknown): {user:contact_channel?}
   plainly. Never retry with guessed order numbers.
 - Keep answers short and friendly: two or three sentences.
 """,
-    tools=[list_my_orders, get_order, start_return, remember_contact_preference],
+    tools=[
+        list_my_orders,
+        get_order,
+        start_return,
+        remember_contact_preference,
+    ],
     before_agent_callback=load_store_config,
 )

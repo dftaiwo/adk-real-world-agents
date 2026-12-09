@@ -12,7 +12,10 @@ RESPONSE_BOX = "[placeholder='Enter your response...']"
 with adk_web("part-3-multi-agent") as base, browser_page() as page:
     open_app(page, base, "skyhaven_desk")
     send(page, "How many checked bags can I take in economy?")
-    send(page, "My flight got cancelled, can you move me to another one? Booking SKY7Q2.")
+    send(
+        page,
+        "My flight got cancelled, can you move me to another one? Booking SKY7Q2.",
+    )
     send(page, "The 19:45 one, please.")
     shot(page, "part-3/01-desk-delegation.png")
 

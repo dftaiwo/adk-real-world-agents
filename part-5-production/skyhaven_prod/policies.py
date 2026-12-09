@@ -13,6 +13,7 @@ from google.adk.tools.base_tool import BaseTool
 
 from .config import REFUND_APPROVAL_THRESHOLD, REFUND_HARD_LIMIT
 from .data import BOOKINGS, FARES, FLIGHTS, REFUNDS, normalise_ref
+
 DISRUPTED = {"CANCELLED", "DELAYED"}
 
 
@@ -21,7 +22,9 @@ def refund_needs_approval(booking_ref: str, amount: float, reason: str) -> bool:
     return amount > REFUND_APPROVAL_THRESHOLD
 
 
-def disruption_policy(tool: BaseTool, args: dict[str, Any], tool_context: Context) -> dict | None:
+def disruption_policy(
+    tool: BaseTool, args: dict[str, Any], tool_context: Context
+) -> dict | None:
     """before_tool_callback for rebooking_agent.
 
     Returning a dict skips the tool and hands that dict to the model as the
@@ -45,7 +48,9 @@ def disruption_policy(tool: BaseTool, args: dict[str, Any], tool_context: Contex
         amount = float(args.get("amount", 0))
         already = sum(r["amount"] for r in REFUNDS if r["booking_ref"] == ref)
         if flight_status != "CANCELLED":
-            return _refuse("Refunds through chat are only available for cancelled flights.")
+            return _refuse(
+                "Refunds through chat are only available for cancelled flights."
+            )
         if amount <= 0:
             return _refuse("The refund amount must be positive.")
         if amount > REFUND_HARD_LIMIT:

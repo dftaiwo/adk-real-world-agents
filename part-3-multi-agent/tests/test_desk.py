@@ -2,7 +2,11 @@
 
 from skyhaven_desk import data
 from skyhaven_desk.agent import app, root_agent
-from skyhaven_desk.tools import find_alternative_flights, get_baggage_allowance, rebook_booking
+from skyhaven_desk.tools import (
+    find_alternative_flights,
+    get_baggage_allowance,
+    rebook_booking,
+)
 
 
 def test_coordinator_has_three_specialists_with_modes():
@@ -17,7 +21,9 @@ def test_coordinator_has_three_specialists_with_modes():
 def test_coordinator_only_has_auto_injected_delegation_tools():
     # ADK 2.x adds one delegation tool per sub-agent, named after it.
     assert sorted(tool.name for tool in root_agent.tools) == [
-        "baggage_agent", "flight_status_agent", "rebooking_agent",
+        "baggage_agent",
+        "flight_status_agent",
+        "rebooking_agent",
     ]
 
 
@@ -42,6 +48,9 @@ def test_rebook_refuses_full_cabin():
 
 def test_allowance_result_is_built_explicitly():
     assert get_baggage_allowance("Business") == {
-        "status": "success", "cabin": "business",
-        "checked_bags": 2, "max_kg_per_bag": 32, "cabin_bags": 2,
+        "status": "success",
+        "cabin": "business",
+        "checked_bags": 2,
+        "max_kg_per_bag": 32,
+        "cabin_bags": 2,
     }

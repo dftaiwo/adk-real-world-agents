@@ -9,7 +9,16 @@ from __future__ import annotations
 
 import uuid
 
-from .data import ALLOWANCES, BAGS, BOOKINGS, FARES, FLIGHTS, REFUNDS, SEATS, normalise_ref
+from .data import (
+    ALLOWANCES,
+    BAGS,
+    BOOKINGS,
+    FARES,
+    FLIGHTS,
+    REFUNDS,
+    SEATS,
+    normalise_ref,
+)
 
 
 def get_flight_status(flight_number: str) -> dict:
@@ -25,13 +34,18 @@ def get_flight_status(flight_number: str) -> dict:
     number = normalise_ref(flight_number)
     flight = FLIGHTS.get(number)
     if flight is None:
-        return {"status": "error", "error_message": f"No SkyHaven flight {number}."}
+        return {
+            "status": "error",
+            "error_message": f"No SkyHaven flight {number}.",
+        }
     return {
         "status": "success",
         "flight_number": number,
         "route": f"{flight['origin']} → {flight['destination']}",
         "scheduled_departure": flight["departs"],
-        "estimated_departure": flight.get("estimated_departure", flight["departs"]),
+        "estimated_departure": flight.get(
+            "estimated_departure", flight["departs"]
+        ),
         "flight_status": flight["flight_status"],
         "reason": flight.get("reason"),
     }
@@ -45,7 +59,10 @@ def get_baggage_allowance(cabin: str) -> dict:
     """
     allowance = ALLOWANCES.get(cabin.strip().lower())
     if allowance is None:
-        return {"status": "error", "error_message": "Cabin must be economy or business."}
+        return {
+            "status": "error",
+            "error_message": "Cabin must be economy or business.",
+        }
     return {
         "status": "success",
         "cabin": cabin.strip().lower(),
@@ -63,7 +80,10 @@ def track_bag(bag_tag: str) -> dict:
     """
     bag = BAGS.get(normalise_ref(bag_tag))
     if bag is None:
-        return {"status": "error", "error_message": "No bag found with that tag."}
+        return {
+            "status": "error",
+            "error_message": "No bag found with that tag.",
+        }
     return {
         "status": "success",
         "last_scan": bag["last_scan"],
@@ -105,7 +125,11 @@ def find_alternative_flights(booking_ref: str) -> dict:
         return {"status": "error", "error_message": f"No booking {ref}."}
     current = FLIGHTS[booking["flight"]]
     options = [
-        {"flight_number": number, "departs": f["departs"], "arrives": f["arrives"]}
+        {
+            "flight_number": number,
+            "departs": f["departs"],
+            "arrives": f["arrives"],
+        }
         for number, f in FLIGHTS.items()
         if number != booking["flight"]
         and f["origin"] == current["origin"]
@@ -130,10 +154,17 @@ def rebook_booking(booking_ref: str, new_flight_number: str) -> dict:
     if booking is None:
         return {"status": "error", "error_message": f"No booking {ref}."}
     if SEATS.get(number, {}).get(booking["cabin"], 0) <= 0:
-        return {"status": "error", "error_message": f"No {booking['cabin']} seats on {number}."}
+        return {
+            "status": "error",
+            "error_message": f"No {booking['cabin']} seats on {number}.",
+        }
     SEATS[number][booking["cabin"]] -= 1
     booking["flight"] = number
-    return {"status": "success", "booking_ref": ref, "new_flight_number": number}
+    return {
+        "status": "success",
+        "booking_ref": ref,
+        "new_flight_number": number,
+    }
 
 
 def issue_refund(booking_ref: str, amount: float, reason: str) -> dict:
@@ -151,5 +182,17 @@ def issue_refund(booking_ref: str, amount: float, reason: str) -> dict:
     if ref not in BOOKINGS:
         return {"status": "error", "error_message": f"No booking {ref}."}
     refund_id = f"RF-{uuid.uuid4().hex[:8].upper()}"
-    REFUNDS.append({"refund_id": refund_id, "booking_ref": ref, "amount": amount, "reason": reason})
-    return {"status": "success", "refund_id": refund_id, "booking_ref": ref, "amount": amount}
+    REFUNDS.append(
+        {
+            "refund_id": refund_id,
+            "booking_ref": ref,
+            "amount": amount,
+            "reason": reason,
+        }
+    )
+    return {
+        "status": "success",
+        "refund_id": refund_id,
+        "booking_ref": ref,
+        "amount": amount,
+    }

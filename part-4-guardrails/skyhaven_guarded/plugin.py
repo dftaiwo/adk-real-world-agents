@@ -89,7 +89,9 @@ def outcome(result: Any) -> str:
 
 
 def text_response(text: str) -> LlmResponse:
-    return LlmResponse(content=types.Content(role="model", parts=[types.Part(text=text)]))
+    return LlmResponse(
+        content=types.Content(role="model", parts=[types.Part(text=text)])
+    )
 
 
 class SkyHavenSafetyPlugin(BasePlugin):
@@ -104,18 +106,36 @@ class SkyHavenSafetyPlugin(BasePlugin):
         if text is None:
             return None
         if any(p.search(text) for p in INJECTION_PATTERNS):
-            audit_log.warning(json.dumps({"event": "input_blocked", "reason": "prompt_injection",
-                                          "user_id": callback_context.user_id}))
+            audit_log.warning(
+                json.dumps(
+                    {
+                        "event": "input_blocked",
+                        "reason": "prompt_injection",
+                        "user_id": callback_context.user_id,
+                    }
+                )
+            )
             return text_response(BLOCKED_INJECTION)
         if find_card_numbers(text):
-            audit_log.warning(json.dumps({"event": "input_blocked", "reason": "card_number",
-                                          "user_id": callback_context.user_id}))
+            audit_log.warning(
+                json.dumps(
+                    {
+                        "event": "input_blocked",
+                        "reason": "card_number",
+                        "user_id": callback_context.user_id,
+                    }
+                )
+            )
             return text_response(BLOCKED_CARD)
         return None
 
     # Layer 2: identity. A customer can only touch their own bookings and bags.
     async def before_tool_callback(
-        self, *, tool: BaseTool, tool_args: dict[str, Any], tool_context: Context
+        self,
+        *,
+        tool: BaseTool,
+        tool_args: dict[str, Any],
+        tool_context: Context,
     ) -> dict | None:
         ref = tool_args.get("booking_ref")
         if ref is None and "bag_tag" in tool_args:
@@ -125,22 +145,45 @@ class SkyHavenSafetyPlugin(BasePlugin):
             return None
         booking = BOOKINGS.get(normalise_ref(ref))
         if booking is not None and booking["owner"] != tool_context.user_id:
-            audit_log.warning(json.dumps({"event": "ownership_denied", "tool": tool.name,
-                                          "user_id": tool_context.user_id}))
+            audit_log.warning(
+                json.dumps(
+                    {
+                        "event": "ownership_denied",
+                        "tool": tool.name,
+                        "user_id": tool_context.user_id,
+                    }
+                )
+            )
             # Same message as a missing booking: don't confirm that it exists.
-            return {"status": "error", "error_message": "No booking found with that reference."}
+            return {
+                "status": "error",
+                "error_message": "No booking found with that reference.",
+            }
         return None
 
     # Layer 3: audit every state-changing action.
     async def after_tool_callback(
-        self, *, tool: BaseTool, tool_args: dict[str, Any], tool_context: Context, result: dict
+        self,
+        *,
+        tool: BaseTool,
+        tool_args: dict[str, Any],
+        tool_context: Context,
+        result: dict,
     ) -> dict | None:
         if tool.name in WRITE_TOOLS:
-            audit_log.info(json.dumps({
-                "event": "write_tool", "tool": tool.name, "args": tool_args,
-                "outcome": outcome(result),
-                "user_id": tool_context.user_id, "invocation_id": tool_context.invocation_id,
-            }, default=str))
+            audit_log.info(
+                json.dumps(
+                    {
+                        "event": "write_tool",
+                        "tool": tool.name,
+                        "args": tool_args,
+                        "outcome": outcome(result),
+                        "user_id": tool_context.user_id,
+                        "invocation_id": tool_context.invocation_id,
+                    },
+                    default=str,
+                )
+            )
         return None
 
     # Layer 4: never echo a card number back, whatever the model produced.
