@@ -80,7 +80,9 @@ def send(page: Page, text: str, settle_ms: int = 1500) -> None:
 
 
 def wait_until_stable(page: Page, settle_ms: int = 1500, timeout_s: int = 120) -> None:
-    """Wait until the page text stops changing (the SSE stream has finished)."""
+    """Wait until the run has finished: the send button is back and text is stable."""
+    with contextlib.suppress(Exception):
+        page.wait_for_selector("button.send-message-btn", timeout=timeout_s * 1000)
     last, stable_since, start = None, time.time(), time.time()
     while time.time() - start < timeout_s:
         text = page.evaluate("() => document.body.innerText")

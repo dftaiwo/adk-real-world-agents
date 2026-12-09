@@ -1,0 +1,31 @@
+=== Process 1: a new conversation ===
+
+You:   Hi! The kettle from order CN-1001 arrived with a cracked lid. Can I return it?
+  tool> get_order({'order_id': 'CN-1001'})
+  tool> start_return({'sku': 'KET-200', 'order_id': 'CN-1001', 'reason': 'Arrived with a cracked lid'})
+Agent: I've started the return for your Halden electric kettle, and your return ID is **RA-FB7BE65B**. You will receive a prepaid label to drop off the parcel within 14 days. 
+
+Would you prefer to receive return updates by email or SMS?
+
+You:   SMS please.
+  tool> remember_contact_preference({'channel': 'sms'})
+Agent: Great! I've saved your preference and we will send updates regarding your return via SMS. Let me know if you need help with anything else!
+
+=== Process 2: same database, same session id ===
+
+You:   Sorry, what was my return number again?
+Agent: Your return ID for the Halden electric kettle is **RA-FB7BE65B**. Please let me know if you need anything else!
+  state['app:return_window_days'] = 30
+  state['current_order_id'] = 'CN-1001'
+  state['last_return_id'] = 'RA-FB7BE65B'
+  state['user:contact_channel'] = 'sms'
+
+=== Process 2: a brand-new session for the same customer ===
+  new session 231c315b… starts with 0 events and state:
+  state['app:return_window_days'] = 30
+  state['user:contact_channel'] = 'sms'
+
+You:   I'd also like to return the mug set from CN-1001. It's just not my style.
+  tool> get_order({'order_id': 'CN-1001'})
+  tool> start_return({'reason': "It's just not my style.", 'order_id': 'CN-1001', 'sku': 'MUG-4'})
+Agent: I've started the return for the Stoneware mug set from order CN-1001. Your return ID is **RA-E9C3C1AB**. We will send updates regarding your return via SMS.
