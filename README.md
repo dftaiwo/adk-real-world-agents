@@ -57,3 +57,8 @@ scripts/screenshots/    Playwright scripts that re-capture every screenshot
 
 `google-adk[db,eval]==2.16.0`, Python 3.12, model `gemini-3.5-flash`
 (override with `ADK_MODEL` in `.env`). Exact versions are pinned in `uv.lock`.
+
+## Licence
+
+Apache License 2.0 (see `LICENSE`), the same licence as ADK itself.
+Copyright 2026 Femi TAIWO. The airline and shop in the examples are fictional.
